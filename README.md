@@ -1,12 +1,13 @@
 # Melina Strands
 
-**Live site:** [finnmcsherry21.github.io/melina-strands](https://finnmcsherry21.github.io/melina-strands/)
+A word-strand puzzle with two editions, plus a countdown for each. Every playable page has a Melina | Mom link so you can switch between them.
 
-A weekly word-strand puzzle for Melina, with a new board each Monday, plus a countdown to a trip to Panama.
+## Melina
 
-## Mom's edition
+- **Strands:** [finnmcsherry21.github.io/melina-strands](https://finnmcsherry21.github.io/melina-strands/) — a weekly board that unlocks each Monday. Edit `index.html` (`PUZZLES` near the top).
+- **Panama countdown:** [finnmcsherry21.github.io/melina-strands/countdown.html](https://finnmcsherry21.github.io/melina-strands/countdown.html) — countdown to a trip to Panama (`countdown.html`).
 
-- **Strands:** [finnmcsherry21.github.io/melina-strands/mom.html](https://finnmcsherry21.github.io/melina-strands/mom.html). Edit `mom.html` (`PUZZLES` near the top). Mom can play any puzzle from the ☰ list.
-- **Christmas countdown:** [finnmcsherry21.github.io/melina-strands/mom-countdown.html](https://finnmcsherry21.github.io/melina-strands/mom-countdown.html)
+## Mom
 
-Melina's pages (`index.html`, `countdown.html`) are separate and unchanged.
+- **Strands:** [finnmcsherry21.github.io/melina-strands/mom.html](https://finnmcsherry21.github.io/melina-strands/mom.html) — eight puzzles she can open from the ☰ list, using her Christmas, food, travel, and everyday favorites. Edit `mom.html` (`PUZZLES` near the top).
+- **Christmas countdown:** [finnmcsherry21.github.io/melina-strands/mom-countdown.html](https://finnmcsherry21.github.io/melina-strands/mom-countdown.html) — countdown to Christmas (`mom-countdown.html`).

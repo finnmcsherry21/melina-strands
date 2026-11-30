@@ -197,6 +197,14 @@ const PUZZLES = [
   #plist button{width:100%; text-align:left; border:0; background:#f6f3ee; color:inherit; font:inherit; padding:10px 12px; border-radius:10px; margin:0 0 8px; cursor:pointer}
   #plist button.cur{background:#1c1917; color:#fff}
   #plist button .st{display:block; font-size:12px; opacity:.65; margin-top:2px}
+
+  .player-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;
+    padding:6px 14px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+  .player-switch a{color:var(--muted);text-decoration:none}
+  .player-switch a:hover{color:var(--ink)}
+  .player-switch a.current{color:var(--ink)}
+  .player-switch .sep{opacity:.4;font-weight:400}
+  .player-switch .more{flex-basis:100%;text-align:center;font-size:12px;font-weight:500;margin-top:1px}
 </style></head>
 <body>
 <header>
@@ -204,6 +212,15 @@ const PUZZLES = [
   <h1>Mom Strands</h1>
   <button class="iconbtn" id="helpBtn" aria-label="How to play">?</button>
 </header>
+<nav class="player-switch" aria-label="Choose whose games">
+  <a href="index.html">Melina</a><span class="sep" aria-hidden="true">|</span><a href="mom.html" class="current" aria-current="page">Mom</a>
+  <span class="more">
+    <a href="countdown.html">Panama countdown</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="mom-countdown.html">Christmas countdown</a>
+  </span>
+</nav>
+
 <div class="overlay" id="listOv"><div class="modal">
   <button class="iconbtn close" data-close>✕</button>
   <h2>All puzzles</h2>

@@ -330,6 +330,14 @@ const PUZZLES = [
   .win .next{margin-top:14px; font-size:14px; color:var(--muted)}
   .win .next b{color:var(--ink); font-variant-numeric:tabular-nums}
   .preview{background:#fff7d6; border:1px solid #f1df8a; border-radius:8px; font-size:12px; padding:4px 10px}
+
+  .player-switch{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px 8px;
+    padding:6px 14px 8px;border-bottom:1px solid var(--line);font-size:13px;font-weight:600;color:var(--muted)}
+  .player-switch a{color:var(--muted);text-decoration:none}
+  .player-switch a:hover{color:var(--ink)}
+  .player-switch a.current{color:var(--ink)}
+  .player-switch .sep{opacity:.4;font-weight:400}
+  .player-switch .more{flex-basis:100%;text-align:center;font-size:12px;font-weight:500;margin-top:1px}
 </style></head>
 <body>
 <header>
@@ -337,6 +345,15 @@ const PUZZLES = [
   <h1>Melina Strands <span class="h">♥</span></h1>
   <button class="iconbtn" id="helpBtn" aria-label="How to play">?</button>
 </header>
+<nav class="player-switch" aria-label="Choose whose games">
+  <a href="index.html" class="current" aria-current="page">Melina</a><span class="sep" aria-hidden="true">|</span><a href="mom.html">Mom</a>
+  <span class="more">
+    <a href="countdown.html">Panama countdown</a>
+    <span class="sep" aria-hidden="true">·</span>
+    <a href="mom-countdown.html">Christmas countdown</a>
+  </span>
+</nav>
+
 <main id="main"></main>
 
 <div class="overlay" id="helpOv"><div class="modal help">
