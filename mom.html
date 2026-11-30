@@ -2,6 +2,9 @@
 <html lang="en">
 <head>
 <meta charset="utf-8">
+<meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+<meta http-equiv="Pragma" content="no-cache">
+<meta http-equiv="Expires" content="0">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#ffffff">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,12 +13,12 @@
 /* ======================================================================
    ✏️  EDIT YOUR PUZZLES HERE  ✏️
    ----------------------------------------------------------------------
-   ONE puzzle is shown at a time. It changes automatically every Monday
+   ONE puzzle is shown at a time. It changes automatically every day
    at 12:00 AM Pacific time (San Luis Obispo time).
 
    THE SCHEDULE = THE ORDER OF THE PUZZLES LIST BELOW, TOP TO BOTTOM.
-     • Week 0 (starting SETTINGS.startDate) shows the 1st puzzle,
-       week 1 the 2nd puzzle, and so on.
+     • Day 0 (starting SETTINGS.startDate) shows the 1st puzzle,
+       day 1 the 2nd puzzle, and so on.
      • When the list runs out it starts again from the top.
      • To reorder: cut a whole { ... }, block and paste it somewhere else.
      • To add: copy a whole { ... }, block, paste it, edit it.
@@ -36,12 +39,12 @@
    many letters to add or remove.
 
    PREVIEW any puzzle (just for you – add to the end of the link):
-     ?week=5      → what week 5 will show
+     ?day=5       → what day 5 will show  (?week= still works)
      ?puzzle=12   → the 12th puzzle in the list below
      ?date=2027-02-14 → what will show on that date
    ====================================================================== */
 const SETTINGS = {
-  startDate: "2026-11-03",          // a MONDAY (all puzzles are open in the picker)
+  startDate: "2026-11-30",          // day 0 begins here (Pacific time)
   timeZone: "America/Los_Angeles",
   rows: 8,
   cols: 6,
@@ -49,7 +52,7 @@ const SETTINGS = {
   freeHints: 1,
   fromName: "Finn",
   allowPreviewLinks: true,
-  showAllPuzzles: true,             // Mom edition: play any puzzle from the list
+  showAllPuzzles: false,            // one new puzzle each day (same as Melina)
 };
 
 const PUZZLES = [
@@ -234,7 +237,7 @@ const PUZZLES = [
   <p>Find the hidden words that fit the theme. Drag (or tap letter by letter, then tap the last letter again) to connect letters — up, down, sideways or diagonally.</p>
   <p><b style="background:var(--blue);padding:1px 6px;border-radius:5px">Blue</b> = theme word. <b style="background:var(--yellow);padding:1px 6px;border-radius:5px">Yellow</b> = the <b>spangram</b>, which describes the theme and touches two opposite sides of the board.</p>
   <p>Every letter is used exactly once. Stuck? Every 3 wrong guesses of 4+ letters earns a hint ♥</p>
-  <p>A brand-new puzzle appears every <b>Monday</b>.</p>
+  <p>A brand-new puzzle appears every <b>day</b>.</p>
   <div class="row"><button class="btn small" id="resetBtn">Restart this puzzle</button></div>
 </div></div>
 
@@ -374,7 +377,7 @@ function judgeSelection(prep, cells, foundSet){
   return { type: "guess", word };
 }
 
-// ---- weekly schedule (pure, testable) ----
+// ---- daily schedule (pure, testable) ----
 function zonedParts(date, timeZone){
   const f = new Intl.DateTimeFormat("en-US", { timeZone, year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit", hourCycle: "h23" });
   const o = {}; for (const p of f.formatToParts(date)) o[p.type] = p.value;
@@ -382,14 +385,15 @@ function zonedParts(date, timeZone){
 }
 function dayNum(ymd){ const [y, m, d] = String(ymd).split("-").map(Number); return Math.round(Date.UTC(y, m - 1, d) / 86400000); }
 function ymdFromDayNum(n){ return new Date(n * 86400000).toISOString().slice(0, 10); }
-// Which week is it (in settings.timeZone)? Week 0 starts at settings.startDate 00:00.
+// Which schedule day is it (in settings.timeZone)? Day 0 starts at settings.startDate 00:00.
+// weekInfo keeps the old name; .week and .day are both the day index.
 function weekInfo(now, settings){
   const p = zonedParts(now, settings.timeZone || "America/Los_Angeles");
   const today = Math.round(Date.UTC(p.y, p.m - 1, p.d) / 86400000), start = dayNum(settings.startDate);
-  const raw = Math.floor((today - start) / 7), week = Math.max(0, raw);
-  const nextChangeDay = start + 7 * (week + 1);
+  const raw = today - start, week = Math.max(0, raw);
+  const nextChangeDay = raw < 0 ? start : today + 1;
   const msToNext = (nextChangeDay - today) * 86400000 - ((p.h * 60 + p.mi) * 60 + p.s) * 1000;
-  return { week, beforeStart: raw < 0, today: ymdFromDayNum(today), mondayOfWeek: ymdFromDayNum(start + 7 * week), nextChange: ymdFromDayNum(nextChangeDay), msToNext };
+  return { week, day: week, beforeStart: raw < 0, today: ymdFromDayNum(today), mondayOfWeek: ymdFromDayNum(start + week), nextChange: ymdFromDayNum(nextChangeDay), msToNext };
 }
 function puzzleIndexForWeek(week, count){ return count ? ((Math.max(0, week) % count) + count) % count : 0; }
 // === GENERATOR END ===
@@ -399,6 +403,30 @@ if (typeof window !== "undefined") (function(){
   const store = { get(k, d){ try { const v = localStorage.getItem(LS + k); return v ? JSON.parse(v) : d; } catch(e){ return d; } },
                   set(k, v){ try { localStorage.setItem(LS + k, JSON.stringify(v)); } catch(e){} } };
 
+  // Clear this game's saved progress when the Pacific date changes.
+  (function resetStoreForNewDay(){
+    const tz = (typeof SETTINGS !== "undefined" && SETTINGS.timeZone) || "America/Los_Angeles";
+    const p = zonedParts(new Date(), tz);
+    const today = p.y + "-" + String(p.m).padStart(2, "0") + "-" + String(p.d).padStart(2, "0");
+    const dateKey = LS + "currentDay";
+    function wipe(storage){
+      try {
+        const prev = storage.getItem(dateKey);
+        if (prev && prev !== today){
+          const keys = [];
+          for (let i = 0; i < storage.length; i++){
+            const k = storage.key(i);
+            if (k && k.startsWith(LS) && k !== dateKey && k !== LS + "seenHelp") keys.push(k);
+          }
+          keys.forEach(k => storage.removeItem(k));
+        }
+        storage.setItem(dateKey, today);
+      } catch(e){}
+    }
+    wipe(localStorage);
+    wipe(sessionStorage);
+  })();
+
   // ---- which puzzle is showing? ----
   const params = new URLSearchParams(location.search);
   let info = weekInfo(new Date(), SETTINGS), preview = "";
@@ -407,7 +435,8 @@ if (typeof window !== "undefined") (function(){
     if (params.has("date") && /^\d{4}-\d{2}-\d{2}$/.test(params.get("date"))){
       const d = params.get("date"); info = weekInfo(new Date(d + "T12:00:00Z"), SETTINGS); week = info.week; preview = `Preview: ${d}`;
     }
-    if (params.has("week") && /^\d+$/.test(params.get("week"))){ week = +params.get("week"); preview = `Preview: week ${week}`; }
+    if (params.has("week") && /^\d+$/.test(params.get("week"))){ week = +params.get("week"); preview = `Preview: day ${week}`; }
+    if (params.has("day") && /^\d+$/.test(params.get("day"))){ week = +params.get("day"); preview = `Preview: day ${week}`; }
   }
   cur = puzzleIndexForWeek(week, PUZZLES.length);
   if (SETTINGS.allowPreviewLinks && params.has("puzzle") && /^\d+$/.test(params.get("puzzle"))){
@@ -465,7 +494,7 @@ if (typeof window !== "undefined") (function(){
     $("#hintBtn").onclick = useHint;
     bindBoard(wrap);
     paint(); showMsg("", "");
-    if (isDone()) showMsg("Solved! New puzzle Monday 💛", "good");
+    if (isDone()) showMsg("Solved! New puzzle tomorrow 💛", "good");
   }
 
   function isDone(){ return prep.ok && prog.found.length >= totalWords(); }
@@ -496,7 +525,7 @@ if (typeof window !== "undefined") (function(){
   function showMsg(text, cls, ms){
     const el = $("#current"); if (!el) return; clearTimeout(msgTimer);
     el.className = "current msg " + (cls || ""); el.textContent = text; void el.offsetWidth;
-    if (ms) msgTimer = setTimeout(() => { el.textContent = isDone() ? "Solved! New puzzle Monday 💛" : ""; el.className = "current msg" + (isDone() ? " good" : ""); }, ms);
+    if (ms) msgTimer = setTimeout(() => { el.textContent = isDone() ? "Solved! New puzzle tomorrow 💛" : ""; el.className = "current msg" + (isDone() ? " good" : ""); }, ms);
   }
 
   function useHint(){
@@ -615,8 +644,14 @@ if (typeof window !== "undefined") (function(){
   }
 
   document.addEventListener("keydown", e => { if (e.key === "Escape") closeAll(); });
-  // If the page stays open across Monday midnight, load the new puzzle when she comes back.
-  if (!preview) document.addEventListener("visibilitychange", () => { if (!document.hidden && weekInfo(new Date(), SETTINGS).week !== week) location.reload(); });
+  const listBtn = document.getElementById("listBtn");
+  if (listBtn && !SETTINGS.showAllPuzzles) listBtn.style.visibility = "hidden";
+  // If the page stays open past midnight Pacific, load the new day's puzzle.
+  if (!preview){
+    const checkNewDay = () => { if (weekInfo(new Date(), SETTINGS).week !== week) location.reload(); };
+    document.addEventListener("visibilitychange", () => { if (!document.hidden) checkNewDay(); });
+    setInterval(checkNewDay, 60000);
+  }
   window.__strands = { prep, week, cur, info, progKey };
   render();
   if (isDone()) setTimeout(() => showWin(false), 250);
